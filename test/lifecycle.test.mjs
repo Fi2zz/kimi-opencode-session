@@ -25,5 +25,5 @@ test('starts one proxy and reuses it on later hooks', async (t) => {
   assert.equal(first.started, true);
   assert.equal(second.started, false);
   assert.equal(second.pid, first.pid);
-  assert.equal(health.service, 'kimi-opencode-session');
+  assert.equal(health.service, 'opencode-session');
 });

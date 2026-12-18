@@ -13,7 +13,7 @@ async function waitForProxy(port, pid) {
   for (let attempt = 0; attempt < 40; attempt += 1) {
     try {
       const health = await readProxyHealth(port);
-      if (health.service === 'kimi-opencode-session') {
+      if (health.service === 'opencode-session') {
         return { started: true, pid };
       }
     } catch {
@@ -26,7 +26,7 @@ async function waitForProxy(port, pid) {
 export async function ensureProxy(options) {
   try {
     const health = await readProxyHealth(options.port);
-    if (health.service === 'kimi-opencode-session') {
+    if (health.service === 'opencode-session') {
       return { started: false, pid: health.pid };
     }
     throw new Error(`Port ${options.port} is used by another service`);

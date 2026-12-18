@@ -1,7 +1,8 @@
 {
-  "name": "kimi-opencode-session",
-  "version": "0.1.0",
+  "name": "opencode-session",
+  "version": "0.2.0",
   "description": "Adds stable per-conversation OpenCode Go session headers to Kimi Code requests.",
+  "commands": "./commands/",
   "hooks": [
     {
       "event": "SessionStart",

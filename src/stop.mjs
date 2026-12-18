@@ -18,7 +18,7 @@ async function waitForExit(pid) {
 export async function stopProxy(port) {
   try {
     const health = await readProxyHealth(port);
-    if (health.service !== 'kimi-opencode-session') {
+    if (health.service !== 'opencode-session') {
       throw new Error(`Port ${port} is used by another service`);
     }
     process.kill(health.pid, 'SIGTERM');

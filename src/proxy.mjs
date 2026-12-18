@@ -89,7 +89,7 @@ async function handleRequest(request, response, options) {
   if (request.url === '/healthz') {
     sendJson(response, 200, {
       status: 'ok',
-      service: 'kimi-opencode-session',
+      service: 'opencode-session',
       pid: process.pid,
     });
     return;

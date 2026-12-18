@@ -10,7 +10,7 @@ function readPort() {
 
 function reportSession(sessionId) {
   if (process.env.KIMI_OPENCODE_SESSION_DEBUG === '1') {
-    console.error(`[kimi-opencode-session] session=${sessionId}`);
+    console.error(`[opencode-session] session=${sessionId}`);
   }
 }
 
@@ -21,11 +21,11 @@ const server = createProxyServer({
 const port = readPort();
 
 server.on('error', (error) => {
-  console.error(`[kimi-opencode-session] ${error.message}`);
+  console.error(`[opencode-session] ${error.message}`);
   process.exitCode = 1;
 });
 server.listen(port, '127.0.0.1', () => {
-  console.error(`[kimi-opencode-session] listening on 127.0.0.1:${port}`);
+  console.error(`[opencode-session] listening on 127.0.0.1:${port}`);
 });
 
 function shutdown() {

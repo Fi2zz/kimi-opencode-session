@@ -40,10 +40,19 @@ The `SessionStart` and `UserPromptSubmit` hooks start the proxy when needed. Che
 curl http://127.0.0.1:41841/healthz
 ```
 
+## Slash commands
+
+```text
+/opencode-session:status
+/opencode-session:start
+/opencode-session:stop
+/opencode-session:restart
+```
+
 ## Stop
 
 ```bash
-node ~/.kimi-code/plugins/managed/kimi-opencode-session/scripts/stop.mjs
+node ~/.kimi-code/plugins/managed/opencode-session/scripts/stop.mjs
 ```
 
 The proxy remains available for concurrent Kimi Code sessions until it is stopped or the machine restarts.
