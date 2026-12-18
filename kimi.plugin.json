@@ -1,0 +1,21 @@
+{
+  "name": "kimi-opencode-session",
+  "version": "0.1.0",
+  "description": "Adds stable per-conversation OpenCode Go session headers to Kimi Code requests.",
+  "hooks": [
+    {
+      "event": "SessionStart",
+      "command": "node ./hooks/ensure-proxy.mjs",
+      "timeout": 10
+    },
+    {
+      "event": "UserPromptSubmit",
+      "command": "node ./hooks/ensure-proxy.mjs",
+      "timeout": 10
+    }
+  ],
+  "interface": {
+    "displayName": "OpenCode Session",
+    "shortDescription": "Stable per-conversation session headers for OpenCode Go"
+  }
+}
