@@ -11,9 +11,36 @@ A loopback-only proxy forwards requests to `https://opencode.ai`. It reads Kimi 
 - Request bodies and streaming responses pass through unchanged.
 - API keys, request contents, and raw session keys are never logged.
 
+## Requirements
+
+- Kimi Code CLI with plugin and hook support.
+- Node.js 20 or later available as `node` on `PATH`.
+- An existing OpenCode Go provider and at least one model alias in `~/.kimi-code/config.toml`.
+- A valid OpenCode Go API key or other credential already configured for that provider.
+
+No `npm install` is required; the plugin uses only Node.js built-ins.
+
 ## Install
 
-Configure the OpenCode provider to use the local proxy while keeping its existing credential fields:
+### 1. Install from GitHub
+
+Run this inside the Kimi Code TUI:
+
+```text
+/plugins install https://github.com/Fi2zz/kimi-opencode-session
+```
+
+When prompted, review the source and choose **Trust and install**. The plugin ID is `opencode-session`.
+
+For a local source checkout, use its absolute path instead:
+
+```text
+/plugins install /absolute/path/to/kimi-opencode-session
+```
+
+### 2. Point the provider at the local proxy
+
+Open `~/.kimi-code/config.toml` and find the existing `[providers.opencode-go]` section. If you use a custom `KIMI_CODE_HOME`, open `$KIMI_CODE_HOME/config.toml` instead. Change only the provider's `base_url` value:
 
 ```toml
 [providers.opencode-go]
@@ -21,24 +48,71 @@ type = "openai"
 base_url = "http://127.0.0.1:41841/inference/go/openai/v1"
 ```
 
-For model aliases that override the Anthropic endpoint, replace their origin as well:
+Keep the existing `api_key`, `api_key_env`, `oauth`, or `[providers.opencode-go.env]` credential configuration unchanged. If you use `api_key_env`, the named environment variable must still be available to the Kimi Code process. Do not create a duplicate provider section or remove any model aliases.
+
+If a model alias overrides `base_url` with the Anthropic endpoint, keep or set `protocol = "anthropic"` and change that override to:
 
 ```toml
+protocol = "anthropic"
 base_url = "http://127.0.0.1:41841/inference/go/anthropic"
 ```
 
-Install the plugin in Kimi Code:
+The model-level `base_url` and `protocol` must be present together for this override to take effect. Skip model aliases that do not override `base_url`; they already inherit the provider endpoint.
+
+### 3. Activate the plugin
+
+Run:
 
 ```text
-/plugins install git@github.com:Fi2zz/kimi-opencode-session.git
 /reload
 ```
 
-The `SessionStart` and `UserPromptSubmit` hooks start the proxy when needed. Check its status with:
+You can also use `/new` to start a fresh session. The `SessionStart` and `UserPromptSubmit` hooks start the proxy automatically.
+
+### 4. Verify the installation
+
+Run:
+
+```text
+/opencode-session:status
+```
+
+The slash command reports whether the proxy is running and its PID. The underlying status result is JSON similar to:
+
+```json
+{"action":"status","running":true,"pid":55942}
+```
+
+You can also check the health endpoint from a shell:
 
 ```bash
 curl http://127.0.0.1:41841/healthz
 ```
+
+Finally, send a prompt using an OpenCode Go model. The request should complete without a `MissingSessionID` or missing `x-opencode-session` error.
+
+### Migrating from the old plugin ID
+
+If `kimi-opencode-session` was installed previously, disable it and install the new ID:
+
+```text
+/plugins disable kimi-opencode-session
+/plugins install https://github.com/Fi2zz/kimi-opencode-session
+```
+
+Stop the old proxy before activating the new plugin:
+
+```bash
+node "${KIMI_CODE_HOME:-$HOME/.kimi-code}/plugins/managed/kimi-opencode-session/scripts/stop.mjs"
+```
+
+Then run:
+
+```text
+/reload
+```
+
+These steps prevent both versions from running their hooks or competing for the same port.
 
 ## Slash commands
 
@@ -49,11 +123,28 @@ curl http://127.0.0.1:41841/healthz
 /opencode-session:restart
 ```
 
-## Stop
+## Stop or uninstall
+
+To stop the proxy until the next Kimi Code prompt:
+
+```text
+/opencode-session:stop
+```
+
+To prevent the hooks from starting it again, disable the plugin and reload:
+
+```text
+/plugins disable opencode-session
+/reload
+```
+
+Then stop the proxy from a shell:
 
 ```bash
-node ~/.kimi-code/plugins/managed/opencode-session/scripts/stop.mjs
+node "${KIMI_CODE_HOME:-$HOME/.kimi-code}/plugins/managed/opencode-session/scripts/stop.mjs"
 ```
+
+Also exit or reload other open sessions that still have the plugin enabled. To remove the installation record after stopping the proxy, run `/plugins remove opencode-session`.
 
 The proxy remains available for concurrent Kimi Code sessions until it is stopped or the machine restarts.
 
@@ -62,8 +153,6 @@ The proxy remains available for concurrent Kimi Code sessions until it is stoppe
 Set `KIMI_OPENCODE_SESSION_DEBUG=1` when starting `src/server.mjs` manually to log only derived session hashes. Hooks do not enable debug logging.
 
 ## Development
-
-Requires Node.js 20 or later. Runtime code uses only Node.js built-ins.
 
 ```bash
 npm test
