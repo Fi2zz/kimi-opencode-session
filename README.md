@@ -121,7 +121,19 @@ These steps prevent both versions from running their hooks or competing for the 
 /opencode-session:start
 /opencode-session:stop
 /opencode-session:restart
+/opencode-session:repair
 ```
+
+## Configuration recovery
+
+Reimporting a provider or rewriting its configuration can restore the direct OpenCode URLs and bypass the proxy. Before each prompt, the `UserPromptSubmit` hook checks the configured endpoints. If they bypass the proxy, it blocks the request and asks you to run:
+
+```text
+/opencode-session:repair
+/reload
+```
+
+The repair command replaces only the known direct OpenAI and Anthropic `base_url` values. It preserves credentials and other settings, and writes the configuration atomically.
 
 ## Stop or uninstall
 
